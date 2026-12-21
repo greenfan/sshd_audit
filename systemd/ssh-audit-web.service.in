@@ -1,0 +1,29 @@
+[Unit]
+Description=SSH audit web view (localhost only)
+Documentation=file:@HOME@/README.md
+After=network.target
+
+[Service]
+User=@USER@
+Group=@GROUP@
+Environment=PYTHONDONTWRITEBYTECODE=1 SSH_AUDIT_CONFIG=@HOME@/config.toml PYTHONPATH=@HOME@/lib SSH_AUDIT_LIB=@HOME@/lib SSH_AUDIT_WEB_ADDR=127.0.0.1 SSH_AUDIT_WEB_PORT=8711
+ExecStart=@PYTHON@ @HOME@/web/app.py
+Restart=on-failure
+RestartSec=5
+MemoryMax=256M
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+IPAddressDeny=any
+IPAddressAllow=localhost
+
+[Install]
+WantedBy=multi-user.target

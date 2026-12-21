@@ -1,0 +1,23 @@
+[Unit]
+Description=SSH audit collection pass
+Documentation=file:@HOME@/README.md
+
+[Service]
+Type=oneshot
+User=@USER@
+Group=@GROUP@
+@JOURNALGROUP@
+Environment=PYTHONDONTWRITEBYTECODE=1 SSH_AUDIT_CONFIG=@HOME@/config.toml PYTHONPATH=@HOME@/lib
+ExecStart=@PYTHON@ -m ssh_audit collect
+Nice=10
+IOSchedulingClass=idle
+TimeoutStartSec=5min
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ReadWritePaths=@HOME@/archive @HOME@/state
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes

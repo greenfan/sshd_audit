@@ -1,0 +1,23 @@
+[Unit]
+Description=SSH audit export for @SOURCE@
+
+[Service]
+Type=oneshot
+Environment=PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=/usr/local/lib/ssh-audit
+ExecStart=@PYTHON@ -m ssh_audit export --source @SOURCE@ --spool /var/spool/ssh-audit
+UMask=0027
+Nice=10
+IOSchedulingClass=idle
+TimeoutStartSec=5min
+CapabilityBoundingSet=
+NoNewPrivileges=yes
+PrivateNetwork=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/spool/ssh-audit
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes

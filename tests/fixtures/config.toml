@@ -1,0 +1,19 @@
+[central]
+home = "/tmp/ssh-audit-fixture"
+key = "keys/collector_rsa"
+min_free_gib = 1
+
+[sources.collector]
+mode = "local"
+initial_backfill = "2d"
+
+[sources.web01]
+mode = "scp"
+host = "192.0.2.10"
+user = "sshaudit"
+from = "192.0.2.1"
+export_minute = 4
+host_key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAAReplaceWithThePinnedHostKey"
+
+[keys]
+"SHA256:fixturefingerprint000000000000000000000000000" = "NEW fixture laptop"

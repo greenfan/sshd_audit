@@ -1,0 +1,10 @@
+[Unit]
+Description=SSH audit collection every 15 minutes
+
+[Timer]
+OnCalendar=*:00/15
+AccuracySec=1min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

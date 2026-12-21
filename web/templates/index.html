@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+{% if live %}<meta http-equiv="refresh" content="60">{% endif %}
+<title>·</title>
+<style>
+:root {
+  --bg: #08090b; --panel: #0d0f12; --line: #171b20; --line2: #1f252c;
+  --fg: #8a949d; --dim: #4c555e; --hi: #c3ccd3;
+  --ok: #4d8f68; --warn: #a8843f; --bad: #a64f48; --acc: #5d8a83; --new: #6c9a7a; --old: #8f7a4f;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--fg); }
+body { font: 12px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; padding: 14px 18px 40px; }
+a { color: inherit; text-decoration: none; }
+a:hover { color: var(--hi); }
+.bar { display: flex; align-items: center; gap: 18px; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+.mark { color: var(--hi); letter-spacing: .25em; font-weight: 600; }
+.mark span { color: var(--acc); }
+.tabs a { padding: 2px 7px; color: var(--dim); border: 1px solid transparent; border-radius: 2px; }
+.tabs a.on { color: var(--hi); border-color: var(--line2); background: var(--panel); }
+.grow { flex: 1; }
+.dim { color: var(--dim); }
+.lbl { color: var(--dim); text-transform: uppercase; letter-spacing: .14em; font-size: 10px; }
+section { margin-top: 16px; overflow-x: auto; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 8px; }
+.tile { background: var(--panel); border: 1px solid var(--line); padding: 8px 10px; border-radius: 2px; }
+.tile b { color: var(--hi); font-weight: 500; }
+.dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 7px; vertical-align: 1px; }
+.v-OK .dot { background: var(--ok); box-shadow: 0 0 6px var(--ok); }
+.v-STALE .dot { background: var(--warn); }
+.v-FAILING .dot { background: var(--bad); box-shadow: 0 0 6px var(--bad); }
+.v-NOT .dot { background: var(--dim); }
+.tile .d { color: var(--dim); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stats { display: flex; gap: 26px; flex-wrap: wrap; }
+.stat .n { color: var(--hi); font-size: 20px; font-weight: 300; }
+.stat .n.bad { color: var(--bad); }
+svg.chart { width: 100%; height: 70px; display: block; background: var(--panel); border: 1px solid var(--line); }
+svg.chart .ok { fill: var(--acc); opacity: .75; }
+svg.chart .fail { fill: var(--bad); opacity: .8; }
+.axis { display: flex; justify-content: space-between; color: var(--dim); font-size: 10px; margin-top: 2px; }
+.cols { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); gap: 20px; }
+.cols > div { overflow-x: auto; }
+td.wrap { white-space: normal; }
+@media (max-width: 1000px) { .cols { grid-template-columns: 1fr; } }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font-weight: 400; color: var(--dim); text-transform: uppercase; letter-spacing: .12em; font-size: 10px;
+     border-bottom: 1px solid var(--line2); padding: 4px 8px 4px 0; }
+td { border-bottom: 1px solid var(--line); padding: 3px 8px 3px 0; vertical-align: top; white-space: nowrap; }
+tr:hover td { background: #0b0d10; }
+td.msg { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 0; width: 100%; color: var(--fg); }
+.num { text-align: right; color: var(--hi); }
+.tone-new { color: var(--new); } .tone-old { color: var(--old); } .tone-unk { color: var(--warn); }
+.k { display: inline-block; min-width: 92px; color: var(--dim); }
+.k-key-accept, .k-auth-accept { color: var(--ok); }
+.k-auth-fail { color: var(--bad); }
+.k-session-open, .k-session-close { color: var(--acc); }
+form.filters { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+select, input { background: var(--panel); color: var(--hi); border: 1px solid var(--line2); border-radius: 2px;
+                font: inherit; padding: 3px 6px; outline: none; }
+input:focus, select:focus { border-color: var(--acc); }
+input[type=search] { width: 260px; }
+button { background: transparent; color: var(--fg); border: 1px solid var(--line2); font: inherit; padding: 3px 10px; cursor: pointer; }
+button:hover { color: var(--hi); border-color: var(--acc); }
+.fp { color: var(--dim); font-size: 11px; }
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="mark">ssh<span>/</span>audit</div>
+  <div class="tabs">{% for w in windows %}<a class="{{ 'on' if w == window }}" href="{{ link(w=w) }}">{{ w }}</a>{% endfor %}</div>
+  <div class="grow"></div>
+  <a class="dim" href="{{ link(live='0' if live else '1') }}">{{ 'live ●' if live else 'paused ○' }}</a>
+  <span class="dim">{{ now }}</span>
+</div>
+
+<section class="tiles">
+  {% for s in status %}
+  <a class="tile v-{{ s.verdict.split()[0] }}" href="{{ link(source=None if source == s.source else s.source) }}"
+     title="{{ s.detail }}">
+    <div><span class="dot"></span><b>{{ s.source }}</b> <span class="dim">{{ s.mode }}</span>
+      {% if source == s.source %}<span class="dim"> · filtered</span>{% endif %}</div>
+    <div class="d">{{ s.verdict | lower }} · last ok {{ (s.last_ok or '—')[5:16] }} · newest {{ (s.newest_event or '—')[5:16] }}</div>
+    {% if s.detail %}<div class="d">{{ s.detail }}</div>{% endif %}
+  </a>
+  {% endfor %}
+</section>
+
+<section class="stats">
+  <div class="stat"><div class="lbl">logins</div><div class="n">{{ stats.logins }}</div></div>
+  <div class="stat"><div class="lbl">failures</div><div class="n {{ 'bad' if stats.failures }}">{{ stats.failures }}</div></div>
+  <div class="stat"><div class="lbl">sessions</div><div class="n">{{ stats.sessions }}</div></div>
+  <div class="stat"><div class="lbl">keys</div><div class="n">{{ stats.key_count }}</div></div>
+  <div class="stat"><div class="lbl">origins</div><div class="n">{{ stats.origins }}</div></div>
+  <div class="stat"><div class="lbl">events</div><div class="n">{{ stats.events }}</div></div>
+</section>
+
+<section>
+  <svg class="chart" viewBox="0 0 480 64" preserveAspectRatio="none">
+    {% for b in chart %}
+    <g><title>{{ b.at }}  ok {{ b.ok }}  fail {{ b.fail }}</title>
+      <rect x="{{ loop.index0 * 10 + 1 }}" y="0" width="8" height="64" fill="transparent"/>
+      {% if b.fail %}<rect class="fail" x="{{ loop.index0 * 10 + 1 }}" y="{{ 64 - b.hf }}" width="8" height="{{ b.hf }}"/>{% endif %}
+      {% if b.ok %}<rect class="ok" x="{{ loop.index0 * 10 + 1 }}" y="{{ 64 - b.hf - b.ho }}" width="8" height="{{ b.ho }}"/>{% endif %}
+    </g>{% endfor %}
+  </svg>
+  <div class="axis"><span>{{ chart[0].at }}</span><span>logins <span style="color:var(--acc)">■</span> · failures <span style="color:var(--bad)">■</span> · peak {{ peak }} · √ scale</span><span>now</span></div>
+</section>
+
+<section class="cols">
+  <div>
+    <div class="lbl">keys accepted</div>
+    <table>
+      <tr><th>key</th><th>type</th><th>sig</th><th class="num">n</th><th>last</th><th>users</th><th>from</th></tr>
+      {% for k in keys %}
+      <tr>
+        <td><a class="tone-{{ k.tone }}" href="{{ link(q=k.fp) }}" title="{{ k.fp }}">{{ k.label }}</a></td>
+        <td>{{ k.ktype }}</td><td class="dim">{{ k.sig }}</td><td class="num">{{ k.n }}</td>
+        <td class="dim">{{ k.last[5:16] }}</td><td>{{ k.users | join(', ') }}</td>
+        <td class="dim wrap">{{ k.origins[:3] | join(', ') }}{% if k.origins | length > 3 %} +{{ k.origins | length - 3 }}{% endif %}</td>
+      </tr>
+      {% else %}<tr><td colspan="7" class="dim">none in window</td></tr>{% endfor %}
+    </table>
+  </div>
+  <div>
+    <div class="lbl">origins</div>
+    <table>
+      <tr><th>from</th><th class="num">ok</th><th class="num">fail</th><th>last</th></tr>
+      {% for o in origin_rows %}
+      <tr><td><a href="{{ link(q=o.origin) }}">{{ o.origin }}</a></td><td class="num">{{ o.ok }}</td>
+        <td class="num" {% if o.fail %}style="color:var(--bad)"{% endif %}>{{ o.fail }}</td><td class="dim">{{ o.last[5:16] }}</td></tr>
+      {% else %}<tr><td colspan="4" class="dim">none in window</td></tr>{% endfor %}
+    </table>
+  </div>
+</section>
+
+<section>
+  <form class="filters" method="get">
+    <input type="hidden" name="w" value="{{ window }}">
+    <input type="hidden" name="live" value="{{ '1' if live else '0' }}">
+    <select name="source"><option value="">all sources</option>
+      {% for s in sources %}<option {{ 'selected' if s == source }}>{{ s }}</option>{% endfor %}</select>
+    <select name="kind"><option value="">all events</option>
+      {% for k in kinds %}<option {{ 'selected' if k == kind }}>{{ k }}</option>{% endfor %}</select>
+    <input type="search" name="q" value="{{ q }}" placeholder="user, address, fingerprint, text">
+    <button>filter</button>
+    {% if source or kind or q %}<a class="dim" href="{{ link(source=None, kind=None, q=None) }}">clear</a>{% endif %}
+    <span class="grow"></span><span class="dim">{{ feed | length }}{% if feed | length >= 300 %}+{% endif %} shown</span>
+  </form>
+  <table>
+    <tr><th>time</th><th>source</th><th>event</th><th>user</th><th>from</th><th>cipher</th><th>kex</th><th>key</th><th>message</th></tr>
+    {% for e in feed %}
+    <tr>
+      <td class="dim">{{ e.ts[5:19] | replace('T', ' ') }}</td>
+      <td>{{ e.source }}</td>
+      <td><span class="k k-{{ e.kind }}">{{ e.kind }}</span></td>
+      <td>{% if e.user %}<a href="{{ link(q=e.user) }}">{{ e.user }}</a>{% endif %}</td>
+      <td>{% if e.origin %}<a class="dim" href="{{ link(q=e.origin) }}">{{ e.origin }}</a>{% endif %}</td>
+      <td>{% if e.cipher %}<a class="dim" href="{{ link(q=e.cipher) }}">{{ e.cipher }}</a>{% endif %}</td>
+      <td>{% if e.kex %}<a class="dim" href="{{ link(q=e.kex) }}">{{ e.kex }}</a>{% endif %}</td>
+      <td>{% if e.ktype %}<a class="dim" href="{{ link(q=e.ktype) }}">{{ e.ktype }}</a>{% endif %}</td>
+      <td class="msg" title="{{ e.msg }}">{{ e.msg }}</td>
+    </tr>
+    {% else %}<tr><td colspan="9" class="dim">no events</td></tr>{% endfor %}
+  </table>
+</section>
+
+</body>
+</html>

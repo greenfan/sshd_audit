@@ -1,0 +1,74 @@
+[
+  {
+    "ts": "2026-01-15T12:00:00.000000Z",
+    "source": "web01",
+    "pid": "4101",
+    "msg": "kex.c:kex_choose_conf(): kex: client->server cipher: aes128-gcm@openssh.com MAC: <implicit> compression: none"
+  },
+  {
+    "ts": "2026-01-15T12:00:00.000100Z",
+    "source": "web01",
+    "pid": "4101",
+    "msg": "kex.c:kex_choose_conf(): kex: server->client cipher: aes128-gcm@openssh.com MAC: <implicit> compression: none"
+  },
+  {
+    "ts": "2026-01-15T12:00:00.000200Z",
+    "source": "web01",
+    "pid": "4101",
+    "msg": "kex.c:choose_kex(): kex: algorithm: ecdh-sha2-nistp256"
+  },
+  {
+    "ts": "2026-01-15T12:00:01.000000Z",
+    "source": "web01",
+    "pid": "4101",
+    "msg": "Accepted publickey for alice from 192.0.2.50 port 54321 ssh2: ED25519 SHA256:fixturefingerprint000000000000000000000000000"
+  },
+  {
+    "ts": "2026-01-15T12:00:01.100000Z",
+    "source": "web01",
+    "pid": "4101",
+    "msg": "session opened for user alice"
+  },
+  {
+    "ts": "2026-01-15T12:00:08.000000Z",
+    "source": "web01",
+    "pid": "4199",
+    "msg": "Disconnected from user alice 192.0.2.50 port 54321"
+  },
+  {
+    "ts": "2026-01-15T12:00:08.100000Z",
+    "source": "web01",
+    "pid": "4101",
+    "msg": "session closed for user alice"
+  },
+  {
+    "ts": "2026-01-15T12:05:00.000000Z",
+    "source": "web01",
+    "pid": "4200",
+    "msg": "Accepted publickey for bob from 198.51.100.20 port 40000 ssh2: RSA SHA256:olderfingerprint00000000000000000000000000000"
+  },
+  {
+    "ts": "2026-01-15T12:10:00.000000Z",
+    "source": "collector",
+    "pid": "5100",
+    "msg": "kex.c:kex_choose_conf(): kex: client->server cipher: chacha20-poly1305@openssh.com MAC: <implicit> compression: none"
+  },
+  {
+    "ts": "2026-01-15T12:10:00.000100Z",
+    "source": "collector",
+    "pid": "5100",
+    "msg": "kex.c:kex_choose_conf(): kex: server->client cipher: chacha20-poly1305@openssh.com MAC: <implicit> compression: none"
+  },
+  {
+    "ts": "2026-01-15T12:10:00.000200Z",
+    "source": "collector",
+    "pid": "5100",
+    "msg": "kex.c:choose_kex(): kex: algorithm: mlkem768x25519-sha256"
+  },
+  {
+    "ts": "2026-01-15T12:10:01.000000Z",
+    "source": "collector",
+    "pid": "5100",
+    "msg": "Accepted publickey for sshaudit from 192.0.2.1 port 60000 ssh2: RSA SHA256:collectorfingerprint000000000000000000000000"
+  }
+]

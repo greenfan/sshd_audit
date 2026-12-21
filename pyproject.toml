@@ -1,0 +1,22 @@
+[project]
+name = "ssh-audit"
+version = "1.0.0"
+description = "Pull-only archive of sshd logs with cipher, key-exchange, and login key type"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+authors = [{ name = "greenfan" }]
+dependencies = []
+
+[project.optional-dependencies]
+web = ["flask"]
+
+[project.scripts]
+ssh-audit = "ssh_audit.cli:main"
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
